@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroScan AI — Alzheimer's Detection</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:        #0a0e1a;
+            --surface:   #111827;
+            --card:      #1a2235;
+            --border:    #1e2d45;
+            --accent:    #3b82f6;
+            --accent2:   #06b6d4;
+            --danger:    #ef4444;
+            --success:   #10b981;
+            --text:      #f1f5f9;
+            --muted:     #64748b;
+            --glow:      0 0 40px rgba(59,130,246,0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background grid */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Nav */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.2rem 3rem;
+            background: rgba(10,14,26,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.4rem;
+            color: var(--text);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .logo-dot {
+            width: 8px; height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50%       { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--text); }
+
+        /* Hero */
+        .hero {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8rem 2rem 4rem;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(59,130,246,0.1);
+            border: 1px solid rgba(59,130,246,0.2);
+            border-radius: 100px;
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+            color: var(--accent2);
+            font-weight: 500;
+            margin-bottom: 2rem;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .hero h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            animation: fadeUp 0.8s ease;
+        }
+
+        .hero h1 em {
+            font-style: italic;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--muted);
+            max-width: 520px;
+            line-height: 1.7;
+            margin-bottom: 3rem;
+            animation: fadeUp 1s ease;
+        }
+
+        /* Upload card */
+        .upload-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 520px;
+            box-shadow: var(--glow);
+            animation: fadeUp 1.2s ease;
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: 14px;
+            padding: 3rem 2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--accent);
+            background: rgba(59,130,246,0.05);
+        }
+
+        .upload-zone input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+        .upload-icon {
+            width: 52px; height: 52px;
+            background: rgba(59,130,246,0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+        }
+
+        .upload-zone h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+
+        .upload-zone p {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        /* Preview */
+        #preview-container {
+            display: none;
+            margin-top: 1.5rem;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        #preview-container img {
+            width: 100%;
+            max-height: 220px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .preview-label {
+            padding: 0.6rem 1rem;
+            background: var(--surface);
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            margin-top: 1.5rem;
+            transition: opacity 0.2s, transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover   { opacity: 0.9; transform: translateY(-1px); }
+        .btn-primary:active  { transform: translateY(0); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        /* Loading */
+        .spinner {
+            width: 18px; height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Result */
+        #result-section {
+            display: none;
+            margin-top: 1.5rem;
+        }
+
+        .result-card {
+            border-radius: 14px;
+            padding: 1.5rem;
+            border: 1px solid;
+        }
+
+        .result-card.alzheimer {
+            background: rgba(239,68,68,0.08);
+            border-color: rgba(239,68,68,0.25);
+        }
+
+        .result-card.normal {
+            background: rgba(16,185,129,0.08);
+            border-color: rgba(16,185,129,0.25);
+        }
+
+        .result-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+        }
+
+        .result-label.alzheimer { color: var(--danger); }
+        .result-label.normal    { color: var(--success); }
+
+        .result-class {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .result-confidence {
+            font-size: 0.9rem;
+            color: var(--muted);
+            margin-bottom: 1.2rem;
+        }
+
+        /* Progress bars */
+        .prob-row {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .prob-label {
+            font-size: 0.8rem;
+            color: var(--muted);
+            width: 90px;
+            flex-shrink: 0;
+        }
+
+        .prob-bar-wrap {
+            flex: 1;
+            background: var(--surface);
+            border-radius: 100px;
+            height: 6px;
+            overflow: hidden;
+        }
+
+        .prob-bar {
+            height: 100%;
+            border-radius: 100px;
+            transition: width 1s ease;
+        }
+
+        .prob-bar.alzheimer { background: var(--danger); }
+        .prob-bar.normal    { background: var(--success); }
+
+        .prob-value {
+            font-size: 0.8rem;
+            font-weight: 600;
+            width: 38px;
+            text-align: right;
+        }
+
+        /* Model breakdown */
+        .model-breakdown {
+            margin-top: 1.2rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .breakdown-title {
+            font-size: 0.75rem;
+            color: var(--muted);
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 0.8rem;
+        }
+
+        .model-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            font-size: 0.85rem;
+        }
+
+        .model-name { color: var(--muted); }
+        .model-score { font-weight: 600; }
+
+        /* Stats row */
+        .stats-row {
+            display: flex;
+            gap: 1rem;
+            margin-top: 3rem;
+            animation: fadeUp 1.4s ease;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.2rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 0.2rem;
+        }
+
+        /* Error */
+        .error-msg {
+            background: rgba(239,68,68,0.1);
+            border: 1px solid rgba(239,68,68,0.2);
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            font-size: 0.85rem;
+            color: #fca5a5;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        @keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeUp  { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="/" class="logo">
+        <span class="logo-dot"></span>
+        NeuroScan AI
+    </a>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="hero-badge">
+        🧠 AI-Powered Alzheimer's Detection
+    </div>
+    <h1>Detect Alzheimer's with<br><em>Deep Learning</em></h1>
+    <p>Upload an MRI brain scan and our ensemble of two deep learning models will analyze it instantly.</p>
+
+    <!-- Upload Card -->
+    <div class="upload-card">
+        <div class="upload-zone" id="uploadZone">
+            <input type="file" id="fileInput" accept=".jpg,.jpeg,.png">
+            <div class="upload-icon">🔬</div>
+            <h3>Upload MRI Scan</h3>
+            <p>Drag & drop or click to browse<br>JPG, PNG supported</p>
+        </div>
+
+        <!-- Preview -->
+        <div id="preview-container">
+            <img id="preview-img" src="" alt="Preview">
+            <div class="preview-label" id="preview-label">—</div>
+        </div>
+
+        <!-- Error -->
+        <div class="error-msg" id="errorMsg"></div>
+
+        <!-- Analyze Button -->
+        <button class="btn-primary" id="analyzeBtn" onclick="analyze()" disabled>
+            <div class="spinner" id="spinner"></div>
+            <span id="btnText">Select an image first</span>
+        </button>
+
+        <!-- Result -->
+        <div id="result-section">
+            <div class="result-card" id="resultCard">
+                <div class="result-label" id="resultLabel"></div>
+                <div class="result-class" id="resultClass"></div>
+                <div class="result-confidence" id="resultConfidence"></div>
+
+                <!-- Probability bars -->
+                <div class="prob-row">
+                    <span class="prob-label">Alzheimer</span>
+                    <div class="prob-bar-wrap">
+                        <div class="prob-bar alzheimer" id="barAlz" style="width:0%"></div>
+                    </div>
+                    <span class="prob-value" id="valAlz">0%</span>
+                </div>
+                <div class="prob-row">
+                    <span class="prob-label">Normal</span>
+                    <div class="prob-bar-wrap">
+                        <div class="prob-bar normal" id="barNorm" style="width:0%"></div>
+                    </div>
+                    <span class="prob-value" id="valNorm">0%</span>
+                </div>
+
+                <!-- Model breakdown -->
+                <div class="model-breakdown">
+                    <div class="breakdown-title">Model Breakdown</div>
+                    <div class="model-row">
+                        <span class="model-name">MobileNetV2 (LukeCheugh MRI)</span>
+                        <span class="model-score" id="mobileScore">—</span>
+                    </div>
+                    <div class="model-row">
+                        <span class="model-name">EfficientNetB0 (OASIS MRI)</span>
+                        <span class="model-score" id="efficientScore">—</span>
+                    </div>
+                    <div class="model-row" style="border-top:1px solid var(--border); margin-top:0.4rem; padding-top:0.8rem;">
+                        <span class="model-name" style="color:var(--text); font-weight:600;">Ensemble Result</span>
+                        <span class="model-score" id="ensembleScore" style="color:var(--accent);">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reset -->
+            <button class="btn-primary" onclick="reset()" style="background: var(--surface); border: 1px solid var(--border); margin-top: 0.8rem;">
+                🔄 Analyze Another Image
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-value">2</div>
+            <div class="stat-label">Deep Learning Models</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">94%</div>
+            <div class="stat-label">MobileNetV2 Accuracy</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">77%</div>
+            <div class="stat-label">EfficientNetB0 Accuracy</div>
+        </div>
+    </div>
+</section>
+
+<script>
+    const fileInput    = document.getElementById("fileInput");
+    const uploadZone   = document.getElementById("uploadZone");
+    const previewCont  = document.getElementById("preview-container");
+    const previewImg   = document.getElementById("preview-img");
+    const previewLabel = document.getElementById("preview-label");
+    const analyzeBtn   = document.getElementById("analyzeBtn");
+    const btnText      = document.getElementById("btnText");
+    const spinner      = document.getElementById("spinner");
+    const resultSec    = document.getElementById("result-section");
+    const errorMsg     = document.getElementById("errorMsg");
+
+    // File selected
+    fileInput.addEventListener("change", function() {
+        const file = this.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = e => {
+            previewImg.src       = e.target.result;
+            previewLabel.textContent = file.name + " — " + (file.size / 1024).toFixed(1) + " KB";
+            previewCont.style.display = "block";
+            analyzeBtn.disabled  = false;
+            btnText.textContent  = "Analyze MRI Scan";
+            resultSec.style.display = "none";
+            errorMsg.style.display  = "none";
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // Drag and drop
+    uploadZone.addEventListener("dragover",  e => { e.preventDefault(); uploadZone.classList.add("dragover"); });
+    uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("dragover"));
+    uploadZone.addEventListener("drop", e => {
+        e.preventDefault();
+        uploadZone.classList.remove("dragover");
+        fileInput.files = e.dataTransfer.files;
+        fileInput.dispatchEvent(new Event("change"));
+    });
+
+    // Analyze
+    async function analyze() {
+        const file = fileInput.files[0];
+        if (!file) return;
+
+        // Loading state
+        analyzeBtn.disabled    = true;
+        spinner.style.display  = "block";
+        btnText.textContent    = "Analyzing...";
+        resultSec.style.display = "none";
+        errorMsg.style.display  = "none";
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const res  = await fetch("/predict", { method: "POST", body: formData });
+            const data = await res.json();
+
+            if (data.error) {
+                showError(data.error);
+                return;
+            }
+
+            showResult(data);
+
+        } catch (err) {
+            showError("Something went wrong. Please try again.");
+        } finally {
+            analyzeBtn.disabled   = false;
+            spinner.style.display = "none";
+            btnText.textContent   = "Analyze MRI Scan";
+        }
+    }
+
+    function showResult(data) {
+        const isAlz = data.is_alzheimer;
+        const card  = document.getElementById("resultCard");
+
+        card.className = "result-card " + (isAlz ? "alzheimer" : "normal");
+        document.getElementById("resultLabel").className    = "result-label " + (isAlz ? "alzheimer" : "normal");
+        document.getElementById("resultLabel").textContent  = isAlz ? "⚠ Detected" : "✓ Clear";
+        document.getElementById("resultClass").textContent  = data.predicted_class;
+        document.getElementById("resultConfidence").textContent = `Confidence: ${data.confidence_percent}%`;
+
+        // Bars
+        setTimeout(() => {
+            document.getElementById("barAlz").style.width  = data.alzheimer_probability + "%";
+            document.getElementById("barNorm").style.width = data.normal_probability    + "%";
+        }, 100);
+
+        document.getElementById("valAlz").textContent  = data.alzheimer_probability + "%";
+        document.getElementById("valNorm").textContent = data.normal_probability    + "%";
+
+        // Model scores
+        document.getElementById("mobileScore").textContent    = data.mobilenet_pred    + "% Normal";
+        document.getElementById("efficientScore").textContent = data.efficientnet_pred + "% Normal";
+        document.getElementById("ensembleScore").textContent  = data.ensemble_score    + "% Normal";
+
+        resultSec.style.display = "block";
+    }
+
+    function showError(msg) {
+        errorMsg.textContent   = "❌ " + msg;
+        errorMsg.style.display = "block";
+    }
+
+    function reset() {
+        fileInput.value         = "";
+        previewCont.style.display = "none";
+        resultSec.style.display   = "none";
+        errorMsg.style.display    = "none";
+        analyzeBtn.disabled       = true;
+        btnText.textContent       = "Select an image first";
+    }
+</script>
+</body>
+</html>

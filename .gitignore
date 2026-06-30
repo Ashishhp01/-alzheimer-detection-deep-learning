@@ -1,0 +1,9 @@
+models/*.h5
+models/*.keras
+data/
+__pycache__/
+*.pyc
+venv/
+static/uploads/*
+.DS_Store
+Thumbs.db

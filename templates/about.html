@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About — NeuroScan AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:      #0a0e1a;
+            --surface: #111827;
+            --card:    #1a2235;
+            --border:  #1e2d45;
+            --accent:  #3b82f6;
+            --accent2: #06b6d4;
+            --danger:  #ef4444;
+            --success: #10b981;
+            --text:    #f1f5f9;
+            --muted:   #64748b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.2rem 3rem;
+            background: rgba(10,14,26,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.4rem;
+            color: var(--text);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .logo-dot {
+            width: 8px; height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50%       { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--text); }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 8rem 2rem 4rem;
+        }
+
+        .page-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(59,130,246,0.1);
+            border: 1px solid rgba(59,130,246,0.2);
+            border-radius: 100px;
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+            color: var(--accent2);
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            line-height: 1.15;
+            margin-bottom: 1rem;
+        }
+
+        h1 em {
+            font-style: italic;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--muted);
+            line-height: 1.7;
+            margin-bottom: 3rem;
+            max-width: 620px;
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .section p {
+            color: var(--muted);
+            line-height: 1.8;
+            font-size: 0.95rem;
+        }
+
+        /* Model cards */
+        .model-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+        }
+
+        .model-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .model-card-title {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .model-card p {
+            font-size: 0.85rem;
+            color: var(--muted);
+            line-height: 1.6;
+            margin-top: 0.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(59,130,246,0.15);
+            color: var(--accent);
+            border-radius: 6px;
+            padding: 0.15rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge.green {
+            background: rgba(16,185,129,0.15);
+            color: var(--success);
+        }
+
+        /* Dataset table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 0.8rem 1rem;
+            background: var(--surface);
+            color: var(--muted);
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table td {
+            padding: 0.9rem 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+        /* Pipeline */
+        .pipeline {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .pipeline-step {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            flex: 1;
+            min-width: 130px;
+            text-align: center;
+        }
+
+        .pipeline-step .icon { font-size: 1.5rem; margin-bottom: 0.4rem; }
+        .pipeline-step .step-label { font-size: 0.8rem; color: var(--muted); }
+        .pipeline-step .step-name  { font-size: 0.9rem; font-weight: 600; margin-top: 0.2rem; }
+
+        .pipeline-arrow {
+            color: var(--muted);
+            font-size: 1.2rem;
+            padding: 0 0.5rem;
+        }
+
+        /* Disclaimer */
+        .disclaimer {
+            background: rgba(239,68,68,0.08);
+            border: 1px solid rgba(239,68,68,0.2);
+            border-radius: 12px;
+            padding: 1.2rem 1.5rem;
+            margin-top: 3rem;
+            font-size: 0.875rem;
+            color: #fca5a5;
+            line-height: 1.7;
+        }
+
+        .disclaimer strong { color: #ef4444; }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.7rem 1.4rem;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-top: 2rem;
+            transition: background 0.2s;
+        }
+
+        .btn-back:hover { background: var(--border); }
+
+        @media (max-width: 600px) {
+            .model-grid { grid-template-columns: 1fr; }
+            nav { padding: 1rem 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="/" class="logo">
+        <span class="logo-dot"></span>
+        NeuroScan AI
+    </a>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+    </div>
+</nav>
+
+<div class="page">
+
+    <div class="page-badge">📋 Project Documentation</div>
+    <h1>About <em>NeuroScan AI</em></h1>
+    <p class="subtitle">
+        A final year project for Alzheimer's disease detection using an ensemble
+        of two deep learning models trained on two different MRI datasets.
+    </p>
+
+    <!-- Models -->
+    <div class="section">
+        <div class="section-title">🧠 Models Used</div>
+        <p>Two pretrained convolutional neural networks are used via transfer learning from ImageNet weights.</p>
+        <div class="model-grid">
+            <div class="model-card">
+                <div class="model-card-title">
+                    MobileNetV2
+                    <span class="badge green">94% Accuracy</span>
+                </div>
+                <p>Lightweight architecture designed for resource-constrained environments. Trained on the LukeCheugh preprocessed MRI dataset. Fast inference with high accuracy.</p>
+            </div>
+            <div class="model-card">
+                <div class="model-card-title">
+                    EfficientNetB0
+                    <span class="badge">77% Accuracy</span>
+                </div>
+                <p>Compound-scaling architecture by Google. Trained on the OASIS raw clinical MRI dataset. More challenging data — real-world hospital scans.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Datasets -->
+    <div class="section">
+        <div class="section-title">📂 Datasets</div>
+        <p>Two different MRI datasets were used to ensure models generalize across different data sources.</p>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Dataset</th>
+                    <th>Source</th>
+                    <th>Images</th>
+                    <th>Type</th>
+                    <th>Model</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>LukeCheugh MRI</strong></td>
+                    <td>Kaggle</td>
+                    <td>~6,400</td>
+                    <td>Preprocessed</td>
+                    <td>MobileNetV2</td>
+                </tr>
+                <tr>
+                    <td><strong>OASIS MRI</strong></td>
+                    <td>Washington University</td>
+                    <td>~42,000</td>
+                    <td>Raw Clinical</td>
+                    <td>EfficientNetB0</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Ensemble -->
+    <div class="section">
+        <div class="section-title">⚡ Ensemble Strategy</div>
+        <p>Both model predictions are combined using a weighted average. MobileNetV2 receives a higher weight (0.6) due to its superior accuracy (94% vs 77%).</p>
+
+        <div class="pipeline" style="margin-top:1.5rem;">
+            <div class="pipeline-step">
+                <div class="icon">🖼️</div>
+                <div class="step-label">Input</div>
+                <div class="step-name">MRI Scan</div>
+            </div>
+            <div class="pipeline-arrow">→</div>
+            <div class="pipeline-step">
+                <div class="icon">📱</div>
+                <div class="step-label">Model 1</div>
+                <div class="step-name">MobileNetV2</div>
+            </div>
+            <div class="pipeline-arrow">→</div>
+            <div class="pipeline-step">
+                <div class="icon">⚡</div>
+                <div class="step-label">Model 2</div>
+                <div class="step-name">EfficientNetB0</div>
+            </div>
+            <div class="pipeline-arrow">→</div>
+            <div class="pipeline-step">
+                <div class="icon">🎯</div>
+                <div class="step-label">Ensemble</div>
+                <div class="step-name">0.6 + 0.4</div>
+            </div>
+            <div class="pipeline-arrow">→</div>
+            <div class="pipeline-step">
+                <div class="icon">✅</div>
+                <div class="step-label">Output</div>
+                <div class="step-name">Prediction</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tech stack -->
+    <div class="section">
+        <div class="section-title">🛠️ Technology Stack</div>
+        <div class="model-grid">
+            <div class="model-card">
+                <div class="model-card-title">Backend</div>
+                <p>Python, TensorFlow, Keras, Flask, NumPy, scikit-learn</p>
+            </div>
+            <div class="model-card">
+                <div class="model-card-title">Frontend</div>
+                <p>HTML5, CSS3, Vanilla JavaScript. Drag & drop image upload with live preview.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="disclaimer">
+        <strong>⚠️ Medical Disclaimer:</strong> This tool is developed for academic and research purposes only as part of a final year project. It is <strong>NOT</strong> intended for clinical diagnosis or medical use. Always consult a qualified medical professional for Alzheimer's diagnosis and treatment.
+    </div>
+
+    <a href="/" class="btn-back">← Back to Detection</a>
+
+</div>
+</body>
+</html>
